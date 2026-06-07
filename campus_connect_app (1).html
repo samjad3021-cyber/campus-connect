@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>كامبوس كونكت - الجامعات الأردنية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Noto Sans Arabic', sans-serif; background: #f3f4f6; overscroll-behavior-y: none; direction: rtl; }
+
+        :root {
+            --navy-950: #0f172a;
+            --navy-900: #102a43;
+            --navy-800: #243b53;
+            --navy-700: #334e68;
+            --navy-300: #9fb3c8;
+            --indigo: #6366f1;
+            --emerald: #10b981;
+            --white: #ffffff;
+        }
+
+        .app-container { max-width: 430px; margin: 0 auto; background: #f9fafb; min-height: 100vh; position: relative; overflow-x: hidden; }
+        .screen { display: none; animation: slideIn 0.3s ease-out; }
+        .screen.active { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+
+        /* Header */
+        .header { background: var(--navy-950); color: white; padding: 48px 24px 24px; border-radius: 0 0 32px 32px; }
+        .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+        .header-subtitle { color: var(--navy-300); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .header-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+        .header-btn { background: rgba(255,255,255,0.1); border: none; padding: 10px; border-radius: 16px; cursor: pointer; position: relative; }
+        .header-btn svg { width: 20px; height: 20px; stroke: white; fill: none; stroke-width: 2; }
+        .badge-dot { position: absolute; top: 8px; left: 10px; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; border: 2px solid var(--navy-950); }
+        .search-box { position: relative; }
+        .search-box input { width: 100%; background: rgba(255,255,255,0.1); border: none; color: white; padding: 14px 44px 14px 16px; border-radius: 16px; font-size: 14px; font-weight: 500; outline: none; font-family: 'Noto Sans Arabic', sans-serif; }
+        .search-box input::placeholder { color: #94a3b8; }
+        .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+        .search-icon svg { width: 18px; height: 18px; stroke: #94a3b8; fill: none; stroke-width: 2; }
+
+        /* Content */
+        .content { padding: 0 20px 100px; }
+        .content-overlap { margin-top: -16px; }
+
+        /* Cards */
+        .card { background: white; border-radius: 20px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; }
+        .card-hover { transition: transform 0.2s; cursor: pointer; }
+        .card-hover:active { transform: scale(0.98); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* Stats */
+        .stat-icon { width: 32px; height: 32px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+        .stat-icon.indigo { background: #e0e7ff; color: var(--indigo); }
+        .stat-icon.emerald { background: #d1fae5; color: var(--emerald); }
+        .stat-value { font-size: 24px; font-weight: 800; color: var(--navy-950); }
+        .stat-label { font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
+        .stat-desc { font-size: 10px; color: #94a3b8; }
+
+        /* Section Headers */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 4px; }
+        .section-title { font-size: 18px; font-weight: 700; color: var(--navy-950); }
+        .section-link { font-size: 12px; font-weight: 600; color: var(--indigo); display: flex; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; }
+        .section-link svg { width: 14px; height: 14px; stroke: var(--indigo); fill: none; stroke-width: 2; }
+
+        /* Progress */
+        .progress-bar { width: 100%; background: #f1f5f9; border-radius: 999px; height: 8px; overflow: hidden; }
+        .progress-fill { background: var(--indigo); height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+        /* Trending */
+        .trend-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+        .trend-item + .trend-item { border-top: 1px solid #f8fafc; }
+        .trend-icon-box { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .trend-icon-box svg { width: 18px; height: 18px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .trend-info { flex: 1; margin-right: 12px; }
+        .trend-name { font-size: 14px; font-weight: 600; color: var(--navy-950); }
+        .trend-count { font-size: 12px; color: #94a3b8; }
+        .trend-badge { font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+
+        /* University Card */
+        .uni-card { background: linear-gradient(135deg, var(--navy-900), var(--navy-950)); border-radius: 20px; padding: 20px; color: white; }
+        .uni-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .uni-logo { width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
+        .uni-name { font-size: 16px; font-weight: 700; }
+        .uni-major { font-size: 12px; color: var(--navy-300); }
+        .uni-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .uni-stat { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 12px; text-align: center; }
+        .uni-stat-value { font-size: 18px; font-weight: 700; }
+        .uni-stat-label { font-size: 10px; color: var(--navy-300); margin-top: 2px; }
+
+        /* Team Builder */
+        .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px; }
+        .filter-row::-webkit-scrollbar { display: none; }
+        .filter-btn { white-space: nowrap; padding: 8px 16px; border-radius: 12px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; font-family: 'Noto Sans Arabic', sans-serif; }
+        .filter-btn.active { background: var(--navy-950); color: white; box-shadow: 0 2px 8px rgba(15,23,42,0.2); }
+        .filter-btn:not(.active) { background: white; color: #64748b; border: 1px solid #e2e8f0; }
+
+        .team-card { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; margin-bottom: 16px; }
+        .team-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .team-type { font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+        .team-type.startup { background: #f3e8ff; color: #9333ea; }
+        .team-type.research { background: #fef3c7; color: #d97706; }
+        .team-type.graduation { background: #dbeafe; color: #2563eb; }
+        .team-time { font-size: 10px; color: #94a3b8; }
+        .team-title { font-size: 16px; font-weight: 700; color: var(--navy-950); margin-bottom: 8px; }
+        .team-desc { font-size: 13px; color: #64748b; line-height: 1.6; margin-bottom: 12px; }
+        .skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+        .skill-tag { font-size: 11px; font-weight: 600; color: #64748b; background: #f8fafc; padding: 4px 10px; border-radius: 8px; }
+        .team-author { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #f8fafc; border-radius: 12px; margin-bottom: 16px; }
+        .author-info { display: flex; align-items: center; gap: 10px; }
+        .author-avatar { width: 36px; height: 36px; background: var(--navy-950); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 700; }
+        .author-name { font-size: 12px; font-weight: 600; color: var(--navy-950); }
+        .author-uni { font-size: 10px; color: #94a3b8; }
+        .team-size { text-align: left; }
+        .team-size-value { font-size: 12px; font-weight: 700; color: var(--navy-950); }
+        .team-size-label { font-size: 10px; color: #94a3b8; }
+        .btn-group { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Noto Sans Arabic', sans-serif; }
+        .btn svg { width: 16px; height: 16px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .btn-primary { background: var(--navy-950); color: white; }
+        .btn-whatsapp { background: #10b981; color: white; }
+        .btn-success { background: #d1fae5; color: #059669; }
+
+        /* Marketplace */
+        .market-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .market-card { background: white; border-radius: 20px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; cursor: pointer; }
+        .market-img { aspect-ratio: 1; background: #f8fafc; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 40px; margin-bottom: 10px; position: relative; }
+        .market-condition { position: absolute; top: 8px; left: 8px; font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+        .market-condition.new { background: #d1fae5; color: #059669; }
+        .market-condition.likenew { background: #dbeafe; color: #2563eb; }
+        .market-condition.good { background: #fef3c7; color: #d97706; }
+        .market-title { font-size: 13px; font-weight: 700; color: var(--navy-950); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .market-price { display: flex; align-items: flex-end; gap: 6px; margin-bottom: 8px; }
+        .market-price-value { font-size: 18px; font-weight: 800; color: var(--navy-950); }
+        .market-price-old { font-size: 11px; color: #94a3b8; text-decoration: line-through; }
+        .market-seller { display: flex; align-items: center; gap: 6px; }
+        .seller-avatar { width: 20px; height: 20px; background: #e0e7ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; color: var(--navy-700); }
+        .seller-name { font-size: 10px; color: #94a3b8; }
+
+        /* Profile */
+        .profile-header { background: var(--navy-950); color: white; padding: 48px 24px 32px; border-radius: 0 0 32px 32px; }
+        .profile-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+        .profile-title { font-size: 24px; font-weight: 800; }
+        .profile-user { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+        .profile-avatar { width: 64px; height: 64px; background: rgba(255,255,255,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; border: 2px solid rgba(255,255,255,0.2); }
+        .profile-name { font-size: 20px; font-weight: 700; }
+        .profile-detail { font-size: 13px; color: var(--navy-300); margin-top: 2px; }
+        .profile-location { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+        .profile-location svg { width: 12px; height: 12px; stroke: var(--navy-300); fill: none; stroke-width: 2; }
+        .profile-location span { font-size: 11px; color: var(--navy-300); }
+        .profile-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .profile-stat { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; text-align: center; }
+        .profile-stat-value { font-size: 20px; font-weight: 700; }
+        .profile-stat-label { font-size: 10px; color: var(--navy-300); margin-top: 2px; }
+
+        .skills-section { margin-bottom: 24px; }
+        .skills-title { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+        .skills-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .skill-pill { background: white; border: 1px solid #e2e8f0; color: var(--navy-950); padding: 6px 14px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+
+        .menu-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+        .menu-item { background: white; border-radius: 20px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+        .menu-item-left { display: flex; align-items: center; gap: 12px; }
+        .menu-icon { width: 40px; height: 40px; background: #f8fafc; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+        .menu-icon svg { width: 18px; height: 18px; stroke: var(--navy-700); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .menu-label { font-size: 14px; font-weight: 600; color: var(--navy-950); }
+        .menu-right { display: flex; align-items: center; gap: 8px; }
+        .menu-count { font-size: 11px; font-weight: 700; color: #94a3b8; background: #f1f5f9; padding: 4px 10px; border-radius: 8px; }
+        .menu-arrow svg { width: 16px; height: 16px; stroke: #cbd5e1; fill: none; stroke-width: 2; }
+
+        .settings-section { background: white; border-radius: 20px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; margin-bottom: 100px; }
+        .settings-title { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .settings-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 8px; cursor: pointer; border-radius: 12px; }
+        .settings-item:hover { background: #f8fafc; }
+        .settings-item + .settings-item { border-top: 1px solid #f8fafc; }
+        .settings-label { font-size: 14px; font-weight: 500; color: var(--navy-950); }
+        .settings-label.logout { color: #ef4444; }
+        .settings-arrow svg { width: 16px; height: 16px; stroke: #cbd5e1; fill: none; stroke-width: 2; }
+
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); border-top: 1px solid rgba(226,232,240,0.5); }
+        .nav-container { max-width: 430px; margin: 0 auto; display: flex; justify-content: space-around; padding: 12px 24px 20px; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; padding: 4px 12px; position: relative; }
+        .nav-item svg { width: 24px; height: 24px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: all 0.2s; }
+        .nav-item span { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; transition: all 0.2s; }
+        .nav-item.active svg { stroke: var(--navy-950); stroke-width: 2.5; }
+        .nav-item.active span { color: var(--navy-950); font-weight: 700; }
+        .nav-item:not(.active) svg { stroke: #94a3b8; }
+        .nav-item:not(.active) span { color: #94a3b8; }
+        .nav-item.active::after { content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); width: 20px; height: 3px; background: var(--navy-950); border-radius: 2px; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; justify-content: center; animation: fadeIn 0.3s; }
+        .modal { background: white; width: 100%; max-width: 430px; border-radius: 32px 32px 0 0; padding: 24px; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .modal-handle { width: 48px; height: 6px; background: #e2e8f0; border-radius: 3px; margin: 0 auto 24px; }
+        .modal-title { font-size: 20px; font-weight: 700; color: var(--navy-950); margin-bottom: 8px; }
+        .modal-desc { font-size: 14px; color: #64748b; margin-bottom: 24px; }
+        .modal-btn { width: 100%; padding: 16px; border-radius: 16px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; font-family: 'Noto Sans Arabic', sans-serif; }
+        .modal-btn-primary { background: var(--navy-950); color: white; }
+        .modal-btn-secondary { background: transparent; color: #94a3b8; margin-top: 8px; }
+
+        /* Item Modal */
+        .item-modal-img { aspect-ratio: 16/9; background: #f8fafc; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 64px; margin-bottom: 20px; }
+        .item-modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+        .item-modal-tag { font-size: 10px; font-weight: 700; color: var(--indigo); background: #eef2ff; padding: 4px 10px; border-radius: 8px; }
+        .item-modal-title { font-size: 20px; font-weight: 700; color: var(--navy-950); margin-top: 8px; }
+        .item-modal-price { text-align: left; }
+        .item-modal-price-value { font-size: 24px; font-weight: 800; color: var(--navy-950); }
+        .item-modal-price-old { font-size: 12px; color: #94a3b8; text-decoration: line-through; }
+        .item-modal-seller { display: flex; align-items: center; gap: 12px; padding: 16px; background: #f8fafc; border-radius: 16px; margin-bottom: 16px; }
+        .item-modal-desc { font-size: 14px; color: #64748b; line-height: 1.6; margin-bottom: 20px; }
+
+        .hidden { display: none !important; }
+    </style>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="كامبوس كونكت">
+    <style>
+        /* Install Banner */
+        .install-banner {
+            position: fixed;
+            bottom: 80px;
+            left: 16px;
+            right: 16px;
+            background: var(--navy-950);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 200;
+            box-shadow: 0 8px 32px rgba(15,23,42,0.4);
+            animation: slideUp 0.5s ease-out;
+        }
+        .install-banner.hidden { display: none !important; }
+        .install-text { font-size: 14px; font-weight: 600; }
+        .install-btn { 
+            background: white; 
+            color: var(--navy-950); 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 12px; 
+            font-size: 13px; 
+            font-weight: 700; 
+            cursor: pointer;
+            font-family: 'Noto Sans Arabic', sans-serif;
+        }
+        .install-close { 
+            background: none; 
+            border: none; 
+            color: var(--navy-300); 
+            font-size: 20px; 
+            cursor: pointer; 
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- HOME SCREEN -->
+        <div id="screen-home" class="screen active">
+            <div class="header">
+                <div class="header-top">
+                    <div>
+                        <p class="header-subtitle">أهلاً بعودتك</p>
+                        <h1 class="header-title" id="greeting">صباح الخير، أحمد</h1>
+                    </div>
+                    <button class="header-btn">
+                        <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        <span class="badge-dot"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="content content-overlap">
+                <div class="grid-2" style="margin-bottom: 24px;">
+                    <div class="card">
+                        <div class="stat-icon indigo">PJ</div>
+                        <p class="stat-label">المشاريع النشطة</p>
+                        <p class="stat-value">3</p>
+                        <p class="stat-desc">2 تنتهي هذا الأسبوع</p>
+                    </div>
+                    <div class="card">
+                        <div class="stat-icon emerald">TM</div>
+                        <p class="stat-label">أعضاء الفريق</p>
+                        <p class="stat-value">12</p>
+                        <p class="stat-desc">عبر 4 مشاريع</p>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h2 class="section-title">المشاريع النشطة</h2>
+                    <button class="section-link">عرض الكل <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+                </div>
+                <div id="home-projects"></div>
+
+                <div class="section-header" style="margin-top: 24px;">
+                    <h2 class="section-title">الأكثر رواجاً في الحرم</h2>
+                </div>
+                <div class="card" id="home-trending"></div>
+
+                <div class="section-header" style="margin-top: 24px;">
+                    <h2 class="section-title">جامعتك</h2>
+                </div>
+                <div class="uni-card" style="margin-bottom: 24px;">
+                    <div class="uni-header">
+                        <div class="uni-logo">UJ</div>
+                        <div>
+                            <p class="uni-name">الجامعة الأردنية</p>
+                            <p class="uni-major">علوم الحاسوب • السنة الرابعة</p>
+                        </div>
+                    </div>
+                    <div class="uni-stats">
+                        <div class="uni-stat"><p class="uni-stat-value">4</p><p class="uni-stat-label">مواد</p></div>
+                        <div class="uni-stat"><p class="uni-stat-value">3.7</p><p class="uni-stat-label">المعدل</p></div>
+                        <div class="uni-stat"><p class="uni-stat-value">87%</p><p class="uni-stat-label">الحضور</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TEAM BUILDER -->
+        <div id="screen-team" class="screen">
+            <div class="header">
+                <div class="header-top">
+                    <div>
+                        <p class="header-subtitle">ابحث عن فريقك</p>
+                        <h1 class="header-title">بناء الفريق</h1>
+                    </div>
+                    <button class="header-btn">
+                        <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    </button>
+                </div>
+                <div class="search-box">
+                    <div class="search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+                    <input type="text" placeholder="ابحث في المشاريع والمهارات..." id="team-search" oninput="filterTeam()">
+                </div>
+            </div>
+            <div class="content" style="padding-top: 20px;">
+                <div class="filter-row">
+                    <button class="filter-btn active" onclick="setTeamFilter(this, 'all')">الكل</button>
+                    <button class="filter-btn" onclick="setTeamFilter(this, 'graduation')">مشاريع تخرج</button>
+                    <button class="filter-btn" onclick="setTeamFilter(this, 'startup')">شركات ناشئة</button>
+                    <button class="filter-btn" onclick="setTeamFilter(this, 'research')">بحث</button>
+                </div>
+                <div id="team-posts"></div>
+            </div>
+        </div>
+
+        <!-- MARKETPLACE -->
+        <div id="screen-market" class="screen">
+            <div class="header">
+                <div class="header-top">
+                    <div>
+                        <p class="header-subtitle">بيع، شراء واستئجار</p>
+                        <h1 class="header-title">سوق الحرم</h1>
+                    </div>
+                    <button class="header-btn">
+                        <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    </button>
+                </div>
+                <div class="search-box">
+                    <div class="search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+                    <input type="text" placeholder="ابحث في المنتجات..." id="market-search" oninput="filterMarket()">
+                </div>
+            </div>
+            <div class="content" style="padding-top: 20px;">
+                <div class="filter-row">
+                    <button class="filter-btn active" onclick="setMarketFilter(this, 'All')">الكل</button>
+                    <button class="filter-btn" onclick="setMarketFilter(this, 'Electronics')">إلكترونيات</button>
+                    <button class="filter-btn" onclick="setMarketFilter(this, 'Books')">كتب</button>
+                    <button class="filter-btn" onclick="setMarketFilter(this, 'Engineering')">هندسة</button>
+                    <button class="filter-btn" onclick="setMarketFilter(this, 'Accessories')">إكسسوارات</button>
+                </div>
+                <div class="market-grid" id="market-items"></div>
+            </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div id="screen-profile" class="screen">
+            <div class="profile-header">
+                <div class="profile-top">
+                    <h1 class="profile-title">الملف الشخصي</h1>
+                    <button class="header-btn" style="background: rgba(255,255,255,0.1);">
+                        <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    </button>
+                </div>
+                <div class="profile-user">
+                    <div class="profile-avatar">أخ</div>
+                    <div>
+                        <p class="profile-name">أحمد خالد</p>
+                        <p class="profile-detail">علوم الحاسوب • الجامعة الأردنية</p>
+                        <div class="profile-location">
+                            <svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span>عمان، الأردن</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-stats">
+                    <div class="profile-stat"><p class="profile-stat-value">3.7</p><p class="profile-stat-label">المعدل</p></div>
+                    <div class="profile-stat"><p class="profile-stat-value">الرابعة</p><p class="profile-stat-label">السنة</p></div>
+                    <div class="profile-stat"><p class="profile-stat-value">12</p><p class="profile-stat-label">مشروع</p></div>
+                </div>
+            </div>
+            <div class="content" style="padding-top: 24px;">
+                <div class="skills-section">
+                    <p class="skills-title">المهارات</p>
+                    <div class="skills-list">
+                        <span class="skill-pill">Flutter</span>
+                        <span class="skill-pill">React</span>
+                        <span class="skill-pill">Node.js</span>
+                        <span class="skill-pill">Firebase</span>
+                        <span class="skill-pill">UI/UX</span>
+                        <span class="skill-pill">Python</span>
+                        <span class="skill-pill">ML</span>
+                    </div>
+                </div>
+                <div class="menu-list">
+                    <div class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-icon"><svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+                            <span class="menu-label">مشاريعي</span>
+                        </div>
+                        <div class="menu-right">
+                            <span class="menu-count">3</span>
+                            <span class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                            <span class="menu-label">طلبات الانضمام</span>
+                        </div>
+                        <div class="menu-right">
+                            <span class="menu-count">5</span>
+                            <span class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg></div>
+                            <span class="menu-label">إعلاناتي</span>
+                        </div>
+                        <div class="menu-right">
+                            <span class="menu-count">2</span>
+                            <span class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
+                            <span class="menu-label">المحفوظات</span>
+                        </div>
+                        <div class="menu-right">
+                            <span class="menu-count">8</span>
+                            <span class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+                            <span class="menu-label">التقييمات</span>
+                        </div>
+                        <div class="menu-right">
+                            <span class="menu-count">12</span>
+                            <span class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <p class="settings-title">الإعدادات</p>
+                    <div class="settings-item"><span class="settings-label">تعديل الملف</span><span class="settings-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></div>
+                    <div class="settings-item"><span class="settings-label">الإشعارات</span><span class="settings-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></div>
+                    <div class="settings-item"><span class="settings-label">الخصوصية</span><span class="settings-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></div>
+                    <div class="settings-item"><span class="settings-label">المساعدة</span><span class="settings-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></div>
+                    <div class="settings-item"><span class="settings-label logout">تسجيل الخروج</span><span class="settings-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODALS -->
+        <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal()">
+            <div class="modal" onclick="event.stopPropagation()">
+                <div class="modal-handle"></div>
+                <h3 class="modal-title" id="modal-title">التقدم للفريق</h3>
+                <p class="modal-desc" id="modal-desc">الوصف</p>
+                <button class="modal-btn modal-btn-primary" id="modal-action" onclick="confirmAction()">تأكيد التقديم</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal()">إلغاء</button>
+            </div>
+        </div>
+
+        <div id="item-modal-overlay" class="modal-overlay hidden" onclick="closeItemModal()">
+            <div class="modal" onclick="event.stopPropagation()">
+                <div class="modal-handle"></div>
+                <div class="item-modal-img" id="item-modal-emoji">💻</div>
+                <div class="item-modal-header">
+                    <div>
+                        <span class="item-modal-tag" id="item-modal-category">إلكترونيات</span>
+                        <h3 class="item-modal-title" id="item-modal-title">MacBook Pro</h3>
+                    </div>
+                    <div class="item-modal-price">
+                        <p class="item-modal-price-value" id="item-modal-price">850 د.أ</p>
+                        <p class="item-modal-price-old" id="item-modal-old">1200 د.أ</p>
+                    </div>
+                </div>
+                <div class="item-modal-seller">
+                    <div class="author-avatar" id="item-modal-avatar">ي م</div>
+                    <div>
+                        <p class="author-name" id="item-modal-seller">يوسف م.</p>
+                        <p class="author-uni" id="item-modal-uni">الجامعة الأردنية</p>
+                    </div>
+                </div>
+                <p class="item-modal-desc" id="item-modal-desc">الوصف</p>
+                <button class="modal-btn modal-btn-primary" onclick="inquireWhatsApp()">استفسر عبر واتساب</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeItemModal()">إغلاق</button>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAV -->
+        
+        <!-- Install Banner -->
+        <div id="install-banner" class="install-banner hidden">
+            <span class="install-text">📲 ثبّت التطبيق على شاشتك</span>
+            <div style="display: flex; align-items: center;">
+                <button class="install-btn" onclick="installApp()">تثبيت</button>
+                <button class="install-close" onclick="dismissInstall()">×</button>
+            </div>
+        </div>
+<div class="bottom-nav">
+            <div class="nav-container">
+                <button class="nav-item active" onclick="switchTab('home')">
+                    <svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>الرئيسية</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('team')">
+                    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>الفريق</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('market')">
+                    <svg viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"/></svg>
+                    <span>السوق</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('profile')">
+                    <svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>حسابي</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ─── DATA ───
+        const projects = [
+            { title: "تطبيق الحرم الذكي", progress: 75, team: 4, deadline: "أسبوعين" },
+            { title: "مساعد الدراسة بالذكاء الاصطناعي", progress: 45, team: 3, deadline: "شهر" },
+            { title: "منصة التعلم الإلكتروني", progress: 90, team: 5, deadline: "3 أيام" }
+        ];
+
+        const trending = [
+            { title: "آلات حاسبة رسومية", count: "24 إعلان", hot: true },
+            { title: "لابتوبات برمجة", count: "18 إعلان", hot: true },
+            { title: "كيبوردات ميكانيكية", count: "12 إعلان", hot: false },
+            { title: "كتب هندسة", count: "31 إعلان", hot: true }
+        ];
+
+        const teamPosts = [
+            { id: 1, title: "مطلوب مطور Flutter", description: "نبحث عن مطور Flutter ذو خبرة للانضمام لفريق مشروع التخرج. نبني تطبيق تنقل ذكي داخل الحرم الجامعي مع ميزات الواقع المعزز.", author: "أحمد الفارسي", university: "الجامعة الأردنية", avatar: "أف", skills: ["Flutter", "Dart", "Firebase"], members: 3, needed: 2, posted: "منذ ساعتين", type: "graduation" },
+            { id: 2, title: "مصمم UI/UX لشركة ناشئة", description: "فريق ريادة الأعمال يحتاج مصمم UI/UX مبدع للمساعدة في تصميم واجهة مصرفية متنقلة تستهدف طلاب الجامعات.", author: "لينا حداد", university: "جامعة الأميرة سمية", avatar: "لح", skills: ["Figma", "UI Design", "Prototyping"], members: 2, needed: 1, posted: "منذ 5 ساعات", type: "startup" },
+            { id: 3, title: "مطور Backend (Node.js)", description: "نبحث عن مطور backend لمنصة التعلم الإلكتروني لمشروع التخرج. مطلوب خبرة في Node.js وMongoDB.", author: "عمر خالد", university: "جامعة العلوم والتكنولوجيا", avatar: "عخ", skills: ["Node.js", "MongoDB", "Express"], members: 4, needed: 1, posted: "منذ يوم", type: "graduation" },
+            { id: 4, title: "عالم بيانات لبحث الذكاء الاصطناعي", description: "انضم لفريق البحث العامل على نماذج NLP العربية. نبحث عن شخص لديه خبرة في Python وتعلم الآلة.", author: "سارة ناصر", university: "الجامعة الأردنية", avatar: "سن", skills: ["Python", "TensorFlow", "NLP"], members: 3, needed: 2, posted: "منذ يوم", type: "research" },
+            { id: 5, title: "مطور ألعاب موبايل", description: "نبني لعبة تعليمية موبايل لتعليم مفاهيم البرمجة للأطفال. يفضل خبرة في Unity أو Unreal Engine.", author: "كريم صالح", university: "الجامعة الألمانية الأردنية", avatar: "كص", skills: ["Unity", "C#", "Game Design"], members: 2, needed: 3, posted: "منذ يومين", type: "startup" }
+        ];
+
+        const marketItems = [
+            { id: 1, title: "MacBook Pro M2", price: 850, originalPrice: 1200, category: "Electronics", condition: "likenew", emoji: "💻", seller: "يوسف م.", university: "الجامعة الأردنية", description: "MacBook Pro M2 شبه جديد، 512GB SSD، 16GB RAM. مثالي للبرمجة والتصميم." },
+            { id: 2, title: "كتب حساب وفيزياء", price: 25, originalPrice: 80, category: "Books", condition: "good", emoji: "📚", seller: "رنا س.", university: "جامعة العلوم والتكنولوجيا", description: "مجموعة كاملة من كتب حساب التفاضل والتكامل والفيزياء للهندسة. بحالة ممتازة مع ملاحظات." },
+            { id: 3, title: "طقم Arduino", price: 35, originalPrice: 60, category: "Engineering", condition: "new", emoji: "🔧", seller: "حسن أ.", university: "جامعة الأميرة سمية", description: "طقم Arduino كامل مع حساسات ومحركات ولوح توصيل. مثالي لمشاريع الروبوتات." },
+            { id: 4, title: "iPad Air + قلم", price: 420, originalPrice: 650, category: "Electronics", condition: "likenew", emoji: "📱", seller: "نور ك.", university: "الجامعة الأردنية", description: "iPad Air مع Apple Pencil 2. رائع للمذاكرة الرقمية وحصص التصميم." },
+            { id: 5, title: "آلة حاسبة علمية", price: 15, originalPrice: 35, category: "Engineering", condition: "likenew", emoji: "🧮", seller: "محمد ت.", university: "جامعة العلوم والتكنولوجيا", description: "آلة حاسبة Casio علمية، شبه جديدة. مسموح بها في جميع امتحانات الجامعة." },
+            { id: 6, title: "مصباح مكتب + منظم", price: 18, originalPrice: 40, category: "Accessories", condition: "good", emoji: "💡", seller: "دانا ر.", university: "جامعة الأميرة سمية", description: "مصباح LED مكتبي مع شحن لاسلكي ومنظم مكتب. رائع لغرف السكن الجامعي." }
+        ];
+
+        let appliedPosts = new Set();
+        let currentTeamFilter = 'all';
+        let currentMarketFilter = 'All';
+        let currentPost = null;
+        let currentItem = null;
+
+        // ─── INIT ───
+        function init() {
+            const hour = new Date().getHours();
+            let greeting = "صباح الخير";
+            if (hour >= 12) greeting = "مساء الخير";
+            if (hour >= 17) greeting = "مساء الخير";
+            document.getElementById('greeting').textContent = greeting + "، أحمد";
+
+            renderProjects();
+            renderTrending();
+            renderTeamPosts();
+            renderMarketItems();
+        }
+
+        // ─── RENDER HOME ───
+        function renderProjects() {
+            const container = document.getElementById('home-projects');
+            container.innerHTML = projects.map(p => `
+                <div class="card" style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                        <div>
+                            <h3 style="font-size: 14px; font-weight: 700; color: var(--navy-950);">${p.title}</h3>
+                            <p style="font-size: 12px; color: #94a3b8; margin-top: 2px;">${p.team} أعضاء • ينتهي خلال ${p.deadline}</p>
+                        </div>
+                        <span style="font-size: 12px; font-weight: 700; color: var(--indigo); background: #eef2ff; padding: 4px 10px; border-radius: 8px;">${p.progress}%</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${p.progress}%"></div></div>
+                </div>
+            `).join('');
+        }
+
+        function renderTrending() {
+            const container = document.getElementById('home-trending');
+            container.innerHTML = trending.map((t, i) => `
+                <div class="trend-item">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="trend-icon-box" style="background: ${i === 0 ? '#fef3c7' : i === 1 ? '#dbeafe' : '#f8fafc'};">
+                            <svg viewBox="0 0 24 24" style="stroke: ${i === 0 ? '#d97706' : i === 1 ? '#2563eb' : '#94a3b8'};"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                        </div>
+                        <div class="trend-info">
+                            <p class="trend-name">${t.title}</p>
+                            <p class="trend-count">${t.count}</p>
+                        </div>
+                    </div>
+                    <span class="trend-badge" style="background: ${t.hot ? '#d1fae5' : '#f8fafc'}; color: ${t.hot ? '#059669' : '#94a3b8'};">${t.hot ? '🔥 رائج' : '→ مستقر'}</span>
+                </div>
+            `).join('');
+        }
+
+        // ─── RENDER TEAM ───
+        function renderTeamPosts() {
+            const container = document.getElementById('team-posts');
+            const search = document.getElementById('team-search').value.toLowerCase();
+
+            let filtered = teamPosts.filter(p => {
+                const matchesFilter = currentTeamFilter === 'all' || p.type === currentTeamFilter;
+                const matchesSearch = !search || p.title.toLowerCase().includes(search) || p.skills.some(s => s.toLowerCase().includes(search));
+                return matchesFilter && matchesSearch;
+            });
+
+            container.innerHTML = filtered.map(post => `
+                <div class="team-card">
+                    <div class="team-header">
+                        <span class="team-type ${post.type}">${post.type === 'graduation' ? 'مشروع تخرج' : post.type === 'startup' ? 'شركة ناشئة' : 'بحث'}</span>
+                        <span class="team-time">${post.posted}</span>
+                    </div>
+                    <h3 class="team-title">${post.title}</h3>
+                    <p class="team-desc">${post.description}</p>
+                    <div class="skills">
+                        ${post.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+                    </div>
+                    <div class="team-author">
+                        <div class="author-info">
+                            <div class="author-avatar">${post.avatar}</div>
+                            <div>
+                                <p class="author-name">${post.author}</p>
+                                <p class="author-uni">${post.university}</p>
+                            </div>
+                        </div>
+                        <div class="team-size">
+                            <p class="team-size-value">${post.members}/${post.members + post.needed}</p>
+                            <p class="team-size-label">أعضاء</p>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        ${appliedPosts.has(post.id) 
+                            ? `<button class="btn btn-success"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> تم التقديم</button>`
+                            : `<button class="btn btn-primary" onclick="openApplyModal(${post.id})"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg> تقدم الآن</button>`
+                        }
+                        <button class="btn btn-whatsapp" onclick="openTeamWhatsApp(${post.id})"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> واتساب</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setTeamFilter(btn, filter) {
+            document.querySelectorAll('#screen-team .filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentTeamFilter = filter;
+            renderTeamPosts();
+        }
+
+        function filterTeam() {
+            renderTeamPosts();
+        }
+
+        function openApplyModal(postId) {
+            currentPost = teamPosts.find(p => p.id === postId);
+            document.getElementById('modal-title').textContent = 'التقدم للفريق';
+            document.getElementById('modal-desc').textContent = `أنت تتقدم للانضمام إلى "${currentPost.title}" لـ ${currentPost.author}.`;
+            document.getElementById('modal-action').textContent = 'تأكيد التقديم';
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        function openTeamWhatsApp(postId) {
+            const post = teamPosts.find(p => p.id === postId);
+            const text = `مرحباً ${post.author}، أنا مهتم بإعلانك "${post.title}" على كامبوس كونكت. أرغب في معرفة المزيد!`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function confirmAction() {
+            if (currentPost) {
+                appliedPosts.add(currentPost.id);
+                renderTeamPosts();
+            }
+            closeModal();
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+            currentPost = null;
+        }
+
+        // ─── RENDER MARKET ───
+        function renderMarketItems() {
+            const container = document.getElementById('market-items');
+            const search = document.getElementById('market-search').value.toLowerCase();
+
+            let filtered = marketItems.filter(item => {
+                const matchesFilter = currentMarketFilter === 'All' || item.category === currentMarketFilter;
+                const matchesSearch = !search || item.title.toLowerCase().includes(search);
+                return matchesFilter && matchesSearch;
+            });
+
+            container.innerHTML = filtered.map(item => `
+                <div class="market-card" onclick="openItemModal(${item.id})">
+                    <div class="market-img">
+                        ${item.emoji}
+                        <span class="market-condition ${item.condition}">${item.condition === 'likenew' ? 'كالجديد' : item.condition === 'new' ? 'جديد' : 'جيد'}</span>
+                    </div>
+                    <h3 class="market-title">${item.title}</h3>
+                    <div class="market-price">
+                        <span class="market-price-value">${item.price} د.أ</span>
+                        <span class="market-price-old">${item.originalPrice}</span>
+                    </div>
+                    <div class="market-seller">
+                        <div class="seller-avatar">${item.seller.split(' ').map(n => n[0]).join('')}</div>
+                        <span class="seller-name">${item.seller}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setMarketFilter(btn, filter) {
+            document.querySelectorAll('#screen-market .filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentMarketFilter = filter;
+            renderMarketItems();
+        }
+
+        function filterMarket() {
+            renderMarketItems();
+        }
+
+        function openItemModal(itemId) {
+            currentItem = marketItems.find(i => i.id === itemId);
+            document.getElementById('item-modal-emoji').textContent = currentItem.emoji;
+            document.getElementById('item-modal-category').textContent = currentItem.category === 'Electronics' ? 'إلكترونيات' : currentItem.category === 'Books' ? 'كتب' : currentItem.category === 'Engineering' ? 'هندسة' : 'إكسسوارات';
+            document.getElementById('item-modal-title').textContent = currentItem.title;
+            document.getElementById('item-modal-price').textContent = currentItem.price + ' د.أ';
+            document.getElementById('item-modal-old').textContent = currentItem.originalPrice + ' د.أ';
+            document.getElementById('item-modal-avatar').textContent = currentItem.seller.split(' ').map(n => n[0]).join('');
+            document.getElementById('item-modal-seller').textContent = currentItem.seller;
+            document.getElementById('item-modal-uni').textContent = currentItem.university;
+            document.getElementById('item-modal-desc').textContent = currentItem.description;
+            document.getElementById('item-modal-overlay').classList.remove('hidden');
+        }
+
+        function inquireWhatsApp() {
+            if (currentItem) {
+                const text = `مرحباً ${currentItem.seller}، أنا مهتم بـ "${currentItem.title}" المعروض في سوق الحرم بسعر ${currentItem.price} د.أ. هل لا يزال متوفراً؟`;
+                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+            }
+        }
+
+        function closeItemModal() {
+            document.getElementById('item-modal-overlay').classList.add('hidden');
+            currentItem = null;
+        }
+
+        // ─── NAVIGATION ───
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + tab).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // Start
+        init();
+    
+        // ─── PWA INSTALL ───
+        let deferredPrompt = null;
+
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript,' + encodeURIComponent(`
+                self.addEventListener('install', e => self.skipWaiting());
+                self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
+            `)).catch(() => console.log('SW registration skipped'));
+        }
+
+        // Listen for install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallBanner();
+        });
+
+        // Check if already installed
+        if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+            document.getElementById('install-banner').classList.add('hidden');
+        }
+
+        function showInstallBanner() {
+            const banner = document.getElementById('install-banner');
+            if (banner) banner.classList.remove('hidden');
+        }
+
+        function dismissInstall() {
+            document.getElementById('install-banner').classList.add('hidden');
+        }
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted install');
+                    }
+                    deferredPrompt = null;
+                    dismissInstall();
+                });
+            } else {
+                // Fallback for iOS
+                alert('📱 على iPhone:
+1. اضغط زر المشاركة (Share)
+2. اختر "إضافة إلى الشاشة الرئيسية"
+
+📱 على Android:
+1. اضغط القائمة (⋮)
+2. اختر "إضافة إلى الشاشة الرئيسية"');
+            }
+        }
+
+        // Show install banner after 3 seconds if not installed
+        setTimeout(() => {
+            if (!window.matchMedia('(display-mode: standalone)').matches && !navigator.standalone) {
+                showInstallBanner();
+            }
+        }, 3000);
+</script>
+</body>
+</html>
